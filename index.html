@@ -1,0 +1,1356 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prototype Interactif — 3 Maquettes Réservation &amp; Gestion Spa / Institut (Dakar)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+            serif: ['Cormorant Garamond', 'Georgia', 'serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      overflow-x: hidden;
+    }
+    .theme-1 {
+      --bg-canvas: #FAF7F2;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #EFF4F1;
+      --primary: #6B8E7B;
+      --primary-dark: #527361;
+      --primary-text: #FFFFFF;
+      --accent: #C79A6B;
+      --accent-soft: #F7EFE6;
+      --text-main: #1F2933;
+      --text-muted: #52606D;
+      --border-soft: #DCE5DF;
+    }
+    .theme-2 {
+      --bg-canvas: #F8F7FA;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #F1EEF4;
+      --primary: #4A3540;
+      --primary-dark: #36252E;
+      --primary-text: #FFFFFF;
+      --accent: #C59B6D;
+      --accent-soft: #FBF5EE;
+      --text-main: #23191E;
+      --text-muted: #64555D;
+      --border-soft: #E3DCE6;
+    }
+    .theme-3 {
+      --bg-canvas: #F4F6F8;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #E8F1F2;
+      --primary: #1E6F72;
+      --primary-dark: #155356;
+      --primary-text: #FFFFFF;
+      --accent: #D9822B;
+      --accent-soft: #FDF3E7;
+      --text-main: #102A43;
+      --text-muted: #486581;
+      --border-soft: #D9E2EC;
+    }
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(100, 116, 139, 0.35);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen antialiased">
+
+  <!-- Barre supérieure de navigation entre les 3 maquettes et le comparatif -->
+  <header class="sticky top-0 z-40 bg-slate-950/95 backdrop-blur border-b border-slate-800">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <div class="flex items-start sm:items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                Option A • Centre Unique Dakar
+              </span>
+              <span class="text-xs text-slate-400">Tarifs en FCFA • Prototype interactif</span>
+            </div>
+            <h1 class="text-base sm:text-lg font-bold text-white mt-1">
+              3 Maquettes UI/UX — Réservation &amp; Gestion Institut / Spa
+            </h1>
+          </div>
+        </div>
+
+        <!-- Sélecteur des 3 maquettes + mode Comparatif -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 sm:gap-2 bg-slate-900 p-1.5 rounded-2xl border border-slate-800" role="tablist" aria-label="Sélecteur de maquette">
+          <button type="button" id="tab-m1" onclick="selectView('m1')" class="switcher-btn px-3 py-2.5 rounded-xl text-left transition flex items-center gap-2 text-xs sm:text-sm font-medium">
+            <span class="w-3 h-3 rounded-full shrink-0" style="background:#6B8E7B;"></span>
+            <span class="truncate">1. Spa Naturel</span>
+          </button>
+          <button type="button" id="tab-m2" onclick="selectView('m2')" class="switcher-btn px-3 py-2.5 rounded-xl text-left transition flex items-center gap-2 text-xs sm:text-sm font-medium">
+            <span class="w-3 h-3 rounded-full shrink-0" style="background:#C59B6D;"></span>
+            <span class="truncate">2. Institut Élégant</span>
+          </button>
+          <button type="button" id="tab-m3" onclick="selectView('m3')" class="switcher-btn px-3 py-2.5 rounded-xl text-left transition flex items-center gap-2 text-xs sm:text-sm font-medium">
+            <span class="w-3 h-3 rounded-full shrink-0" style="background:#1E6F72;"></span>
+            <span class="truncate">3. Accueil Rapide</span>
+          </button>
+          <button type="button" id="tab-compare" onclick="selectView('compare')" class="switcher-btn px-3 py-2.5 rounded-xl text-left transition flex items-center gap-2 text-xs sm:text-sm font-medium">
+            <i data-lucide="columns-3" class="w-3.5 h-3.5 shrink-0 text-amber-300"></i>
+            <span class="truncate">Comparatif</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Bandeau contextuel de la maquette active -->
+  <section id="active-banner" class="max-w-7xl mx-auto px-3 sm:px-6 pt-4">
+    <div class="rounded-2xl bg-slate-900 border border-slate-800 p-3.5 sm:p-4 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+      <div id="banner-info" class="space-y-1">
+        <!-- Injecté dynamiquement -->
+      </div>
+      <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <div id="palette-chips" class="flex items-center gap-1.5 bg-slate-950 px-3 py-1.5 rounded-xl border border-slate-800 text-xs">
+          <!-- Injecté dynamiquement -->
+        </div>
+        <button type="button" onclick="openQuickCompareModal()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs font-semibold flex items-center gap-1.5 transition">
+          <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i>
+          Aperçu Côte à Côte
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Zone principale de rendu -->
+  <main class="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6">
+    <div id="mockup-container"></div>
+    <div id="compare-container" class="hidden"></div>
+  </main>
+
+  <!-- Modal / Drawer pour prise de RDV rapide (téléphone / sur place) -->
+  <div id="walkin-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-xs p-3 sm:p-6">
+    <div class="bg-white text-slate-900 rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-slate-200 max-h-[92vh] overflow-y-auto custom-scroll">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+        <div>
+          <span class="text-xs font-semibold uppercase tracking-wider text-teal-700">Accueil • Téléphone / Passage direct</span>
+          <h3 class="text-lg font-bold text-slate-900 mt-0.5">Nouveau Rendez-vous Rapide</h3>
+        </div>
+        <button type="button" onclick="closeWalkinModal()" class="p-2 rounded-xl hover:bg-slate-100 text-slate-600" aria-label="Fermer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="walkin-form" onsubmit="submitWalkinBooking(event)" class="mt-4 space-y-3.5 text-sm">
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Nom &amp; prénom de la cliente</label>
+          <input type="text" id="walkin-client" required placeholder="Ex. : Fatou Kiné Ndiaye" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-teal-600" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Téléphone WhatsApp</label>
+            <input type="text" id="walkin-phone" required value="+221 77 412 88 90" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-teal-600" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Heure souhaitée</label>
+            <select id="walkin-time" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-teal-600">
+              <option value="09:30">09:30</option>
+              <option value="11:00" selected>11:00</option>
+              <option value="14:30">14:30</option>
+              <option value="16:00">16:00</option>
+              <option value="17:30">17:30</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Prestation &amp; tarif (FCFA)</label>
+          <select id="walkin-service" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-teal-600">
+            <option value="Soin Visage Éclat & Hydratation|28 000">Soin Visage Éclat &amp; Hydratation (60 min) — 28 000 FCFA</option>
+            <option value="Massage Relaxant Dos & Nuque|22 000">Massage Relaxant Dos &amp; Nuque (45 min) — 22 000 FCFA</option>
+            <option value="Gommage Corps Karité & Spa|35 000">Gommage Corps Karité &amp; Spa (75 min) — 35 000 FCFA</option>
+            <option value="Modelage Pierres Chaudes|38 000">Modelage Pierres Chaudes (90 min) — 38 000 FCFA</option>
+          </select>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Praticienne</label>
+            <select id="walkin-practitioner" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-teal-600">
+              <option value="Awa Diop">Awa Diop</option>
+              <option value="Mame Coumba">Mame Coumba</option>
+              <option value="Khady Fall">Khady Fall</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Cabine</label>
+            <select id="walkin-cabin" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-teal-600">
+              <option value="Cabine 1 • Visage">Cabine 1 • Visage</option>
+              <option value="Cabine 2 • Massage">Cabine 2 • Massage</option>
+              <option value="Cabine 3 • Spa & Corps">Cabine 3 • Spa &amp; Corps</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Statut initial</label>
+          <select id="walkin-status" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-teal-600">
+            <option value="Confirmé">Confirmé</option>
+            <option value="En attente">En attente</option>
+          </select>
+        </div>
+
+        <div class="pt-2 flex items-center justify-end gap-2">
+          <button type="button" onclick="closeWalkinModal()" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-semibold hover:bg-slate-50">
+            Annuler
+          </button>
+          <button type="submit" class="px-4 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-semibold flex items-center gap-1.5">
+            <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+            Ajouter au planning
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Aperçu Côte à Côte (3 Maquettes) -->
+  <div id="side-by-side-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-xs p-3 sm:p-6">
+    <div class="bg-slate-900 text-slate-100 rounded-3xl max-w-6xl w-full p-5 sm:p-6 shadow-2xl border border-slate-700 max-h-[92vh] overflow-y-auto custom-scroll">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+        <div>
+          <h3 class="text-lg font-bold text-white">Aperçu Côte à Côte — Les 3 Identités Visuelles</h3>
+          <p class="text-xs text-slate-400">Cliquez sur une maquette pour l&#39;ouvrir en mode interactif complet</p>
+        </div>
+        <button type="button" onclick="closeQuickCompareModal()" class="p-2 rounded-xl hover:bg-slate-800 text-slate-300" aria-label="Fermer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="side-by-side-grid" class="mt-4 grid grid-cols-1 md:grid-cols-3 gap-4">
+        <!-- Rempli dynamiquement -->
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // DONNÉES RÉALISTES EN FRANÇAIS & FCFA (OPTION A — CENTRE UNIQUE DAKAR)
+    // =========================================================================
+    const THEMES = {
+      m1: {
+        id: 'm1',
+        cssClass: 'theme-1',
+        number: 'Maquette 1',
+        name: 'Spa Naturel & Douceur',
+        tagline: 'Ambiance botanique, calme et apaisante — idéale pour soins du visage, gommages et massages relaxants.',
+        bestFor: 'Spas naturels, modelages doux, soins hydratants & rituels corps apaisants.',
+        palette: [
+          { label: 'Vert sauge', hex: '#6B8E7B' },
+          { label: 'Sable / Ivoire', hex: '#FAF7F2' },
+          { label: 'Charbon', hex: '#1F2933' },
+          { label: 'Terre douce', hex: '#C79A6B' }
+        ]
+      },
+      m2: {
+        id: 'm2',
+        cssClass: 'theme-2',
+        number: 'Maquette 2',
+        name: 'Institut Élégant & Soin',
+        tagline: 'Esthétique soignée et raffinée — met en valeur l’expertise esthétique, le suivi de peau et les cures.',
+        bestFor: 'Instituts d’esthétique avancée, cures de soins visage/corps & clientèle fidèle.',
+        palette: [
+          { label: 'Prune / Taupe', hex: '#4A3540' },
+          { label: 'Perle / Albâtre', hex: '#F8F7FA' },
+          { label: 'Or champagne', hex: '#C59B6D' }
+        ]
+      },
+      m3: {
+        id: 'm3',
+        cssClass: 'theme-3',
+        number: 'Maquette 3',
+        name: 'Accueil Rapide & Opérationnel',
+        tagline: 'Clarté opérationnelle immédiate — pensée pour la réception, les cabines multiples et l’encaissement rapide.',
+        bestFor: 'Centres à fort roulement d’accueil, gestion multi-cabines & pilotage quotidien.',
+        palette: [
+          { label: 'Bleu-vert calme', hex: '#1E6F72' },
+          { label: 'Blanc cassé', hex: '#F4F6F8' },
+          { label: 'Ambre chaud', hex: '#D9822B' }
+        ]
+      }
+    };
+
+    const SERVICES = [
+      {
+        id: 'srv-visage',
+        category: 'Soins du Visage',
+        name: 'Soin Visage Éclat & Hydratation Profonde',
+        duration: 60,
+        price: 28000,
+        cabin: 'Cabine 1 • Visage',
+        practitioner: 'Awa Diop',
+        desc: 'Nettoyage doux, vapeur, extraction douce, masque botanique hydratant et massage drainant du visage.'
+      },
+      {
+        id: 'srv-corps',
+        category: 'Soins du Corps',
+        name: 'Gommage Corps Karité & Moringa + Spa',
+        duration: 75,
+        price: 35000,
+        cabin: 'Cabine 3 • Spa & Corps',
+        practitioner: 'Khady Fall',
+        desc: 'Exfoliation exfoliante naturelle, rinçage tiède, enveloppement nourrissant au beurre de karité et détente.'
+      },
+      {
+        id: 'srv-massage',
+        category: 'Massages',
+        name: 'Massage Relaxant Dos, Nuque & Épaules',
+        duration: 45,
+        price: 22000,
+        cabin: 'Cabine 2 • Massage',
+        practitioner: 'Mame Coumba',
+        desc: 'Manœuvres enveloppantes et décontracturantes ciblées sur les tensions cervicales et dorsales.'
+      },
+      {
+        id: 'srv-rituel',
+        category: 'Spa & Rituels',
+        name: 'Rituel Spa Sérénité (Massage 60m + Visage 30m)',
+        duration: 90,
+        price: 46000,
+        cabin: 'Cabine 2 • Massage',
+        practitioner: 'Awa Diop',
+        desc: 'Association d’un massage relaxant complet et d’un soin coup d’éclat visage pour une pause ressourçante.'
+      }
+    ];
+
+    const TIME_SLOTS = ['09:30', '11:00', '13:30', '15:00', '16:30', '18:00'];
+
+    const PRACTITIONERS = ['Awa Diop', 'Mame Coumba', 'Khady Fall'];
+    const CABINS = [
+      { name: 'Cabine 1 • Visage', status: 'Occupée', buffer: 'Nettoyage prévu à 10:30 (+15 min)' },
+      { name: 'Cabine 2 • Massage', status: 'Libre', buffer: 'Prête • Désinfection OK (+15 min)' },
+      { name: 'Cabine 3 • Spa & Corps', status: 'Battement / Entretien', buffer: 'Aération & préparation hammam (15 min)' }
+    ];
+
+    const CLIENTS_DOSSIER = [
+      {
+        id: 'cli-1',
+        name: 'Aminata Sall',
+        phone: '+221 77 520 19 44',
+        lastVisit: '04 Déc. 2026',
+        skinType: 'Peau mixte à tendance déshydratée • Sensibilité légère aux parfums forts',
+        massagePressure: 'Pression modérée à ferme — éviter les points trop appuyés sur les omoplates',
+        notes: 'Privilégier huiles végétales neutres et brumes apaisantes. Aime les séances calmes.',
+        cureName: 'Cure Éclat Visage (5 séances)',
+        cureRemaining: 2,
+        cureTotal: 5
+      },
+      {
+        id: 'cli-2',
+        name: 'Ramatoulaye Ba',
+        phone: '+221 78 611 04 28',
+        lastVisit: '07 Déc. 2026',
+        skinType: 'Peau normale à sèche • Recherche éclat & uniformité',
+        massagePressure: 'Pression douce à moyenne — insister sur nuque et voûte plantaire',
+        notes: 'Ponctuelle, confirme toujours via rappel WhatsApp la veille à 18h.',
+        cureName: 'Forfait Détente Corps & Spa (4 séances)',
+        cureRemaining: 3,
+        cureTotal: 4
+      },
+      {
+        id: 'cli-3',
+        name: 'Ndeye Marième Gueye',
+        phone: '+221 76 390 72 15',
+        lastVisit: '09 Déc. 2026',
+        skinType: 'Peau sensible • Réactive à la chaleur excessive',
+        massagePressure: 'Pression enveloppante douce — rythme lent',
+        notes: 'Eau tiède uniquement, éviter les gommages à grains abrasifs.',
+        cureName: 'Cure Sérénité Mensuelle (3 séances)',
+        cureRemaining: 1,
+        cureTotal: 3
+      }
+    ];
+
+    // État global interactif de l'application
+    const state = {
+      currentView: 'm1', // 'm1' | 'm2' | 'm3' | 'compare'
+      m1Tab: 'client', // 'client' | 'manager'
+      m1ServiceId: 'srv-visage',
+      m1Practitioner: 'Awa Diop',
+      m1Slot: '11:00',
+      m1WhatsappReminder: true,
+      m1ClientName: 'Marième Diagne',
+      m1ClientPhone: '+221 77 845 32 10',
+      m1BookingConfirmed: null,
+      m1CheckoutPaidIds: [],
+
+      m2CategoryFilter: 'Tout',
+      m2SelectedServiceId: 'srv-visage',
+      m2SelectedClientId: 'cli-1',
+      m2Slot: '15:00',
+      m2BookedSummary: null,
+      m2SessionUsedToast: '',
+
+      m3StatusFilter: 'Tous',
+      m3CabinFilter: 'Toutes',
+      m3Appointments: [
+        { id: 'rdv-1', time: '09:30', client: 'Sokhna Mbaye', service: 'Soin Visage Éclat & Hydratation', price: 28000, practitioner: 'Awa Diop', cabin: 'Cabine 1 • Visage', status: 'Terminé', paid: true },
+        { id: 'rdv-2', time: '10:30', client: 'Pause & Nettoyage Cabine', service: 'Battement cabine obligatoire (+15 min)', price: 0, practitioner: 'Awa Diop', cabin: 'Cabine 1 • Visage', status: 'Battement', paid: true },
+        { id: 'rdv-3', time: '11:00', client: 'Aïssatou Touré', service: 'Massage Relaxant Dos, Nuque & Épaules', price: 22000, practitioner: 'Mame Coumba', cabin: 'Cabine 2 • Massage', status: 'Confirmé', paid: false },
+        { id: 'rdv-4', time: '13:30', client: 'Coumba Seck', service: 'Gommage Corps Karité & Moringa + Spa', price: 35000, practitioner: 'Khady Fall', cabin: 'Cabine 3 • Spa & Corps', status: 'En attente', paid: false },
+        { id: 'rdv-5', time: '15:00', client: 'Bineta Diouf', service: 'Rituel Spa Sérénité', price: 46000, practitioner: 'Awa Diop', cabin: 'Cabine 2 • Massage', status: 'Confirmé', paid: false },
+        { id: 'rdv-6', time: '16:30', client: 'Maimouna Faye', service: 'Soin Visage Éclat & Hydratation', price: 28000, practitioner: 'Khady Fall', cabin: 'Cabine 1 • Visage', status: 'Absent', paid: false }
+      ]
+    };
+
+    function formatFCFA(amount) {
+      return new Intl.NumberFormat('fr-FR').format(amount) + ' FCFA';
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // =========================================================================
+    // NAVIGATION & BANDEAU
+    // =========================================================================
+    function selectView(viewId) {
+      state.currentView = viewId;
+
+      document.querySelectorAll('.switcher-btn').forEach(btn => {
+        btn.classList.remove('bg-white', 'text-slate-950', 'shadow-sm', 'font-semibold');
+        btn.classList.add('text-slate-300', 'hover:bg-slate-800', 'hover:text-white');
+      });
+
+      const activeBtn = document.getElementById(`tab-${viewId}`);
+      if (activeBtn) {
+        activeBtn.classList.remove('text-slate-300', 'hover:bg-slate-800', 'hover:text-white');
+        activeBtn.classList.add('bg-white', 'text-slate-950', 'shadow-sm', 'font-semibold');
+      }
+
+      const mockupContainer = document.getElementById('mockup-container');
+      const compareContainer = document.getElementById('compare-container');
+      const activeBanner = document.getElementById('active-banner');
+
+      if (viewId === 'compare') {
+        activeBanner.classList.add('hidden');
+        mockupContainer.classList.add('hidden');
+        compareContainer.classList.remove('hidden');
+        renderComparisonView();
+      } else {
+        activeBanner.classList.remove('hidden');
+        compareContainer.classList.add('hidden');
+        mockupContainer.classList.remove('hidden');
+        updateBanner(viewId);
+        renderActiveMockup(viewId);
+      }
+
+      lucide.createIcons();
+    }
+
+    function updateBanner(themeKey) {
+      const theme = THEMES[themeKey];
+      document.getElementById('banner-info').innerHTML = `
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-200">${escapeHtml(theme.number)}</span>
+          <h2 class="text-sm sm:text-base font-bold text-white">${escapeHtml(theme.name)}</h2>
+        </div>
+        <p class="text-xs sm:text-sm text-slate-300">${escapeHtml(theme.tagline)}</p>
+      `;
+
+      document.getElementById('palette-chips').innerHTML = theme.palette.map(p => `
+        <span class="inline-flex items-center gap-1.5 text-slate-200" title="${escapeHtml(p.label)} (${p.hex})">
+          <span class="w-3 h-3 rounded-full border border-white/25" style="background:${p.hex};"></span>
+          <span class="hidden sm:inline">${escapeHtml(p.label)}</span>
+        </span>
+      `).join('');
+    }
+
+    // =========================================================================
+    // RENDU DES 3 MAQUETTES INTERACTIVES
+    // =========================================================================
+    function renderActiveMockup(themeKey) {
+      const container = document.getElementById('mockup-container');
+      if (themeKey === 'm1') {
+        container.innerHTML = renderMockup1();
+      } else if (themeKey === 'm2') {
+        container.innerHTML = renderMockup2();
+      } else if (themeKey === 'm3') {
+        container.innerHTML = renderMockup3();
+      }
+      lucide.createIcons();
+    }
+
+    // -------------------------------------------------------------------------
+    // MAQUETTE 1 : "Spa Naturel & Douceur"
+    // -------------------------------------------------------------------------
+    function renderMockup1() {
+      const selectedService = SERVICES.find(s => s.id === state.m1ServiceId) || SERVICES[0];
+      const totalPaid = state.m1CheckoutPaidIds.reduce((acc, id) => {
+        const found = state.m3Appointments.find(a => a.id === id);
+        return acc + (found ? found.price : 0);
+      }, 0);
+
+      return `
+        <div class="theme-1 rounded-3xl border shadow-xl overflow-hidden transition-colors" style="background:var(--bg-canvas);color:var(--text-main);border-color:var(--border-soft);">
+          <!-- En-tête de la maquette 1 -->
+          <div class="px-4 sm:px-7 py-4 sm:py-5 border-b flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3" style="background:var(--bg-surface);border-color:var(--border-soft);">
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-2xl flex items-center justify-center shadow-xs" style="background:var(--bg-subtle);color:var(--primary);">
+                <i data-lucide="leaf" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="font-serif text-xl sm:text-2xl font-bold tracking-tight" style="color:var(--text-main);">Maison Teranga Spa</span>
+                  <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full" style="background:var(--bg-subtle);color:var(--primary-dark);">Almadies, Dakar</span>
+                </div>
+                <p class="text-xs" style="color:var(--text-muted);">Soins du visage • Gommages corps • Massages &amp; détente</p>
+              </div>
+            </div>
+
+            <!-- Switcher interne Client vs Gérant/Agenda -->
+            <div class="inline-flex rounded-2xl p-1 border self-start sm:self-auto" style="background:var(--bg-subtle);border-color:var(--border-soft);">
+              <button type="button" onclick="setM1Tab('client')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-1.5" style="${state.m1Tab === 'client' ? 'background:var(--primary);color:var(--primary-text);' : 'color:var(--text-main);'}">
+                <i data-lucide="smartphone" class="w-4 h-4"></i>
+                Parcours Cliente
+              </button>
+              <button type="button" onclick="setM1Tab('manager')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-1.5" style="${state.m1Tab === 'manager' ? 'background:var(--primary);color:var(--primary-text);' : 'color:var(--text-main);'}">
+                <i data-lucide="calendar-check-2" class="w-4 h-4"></i>
+                Gérant &amp; Cabines
+              </button>
+            </div>
+          </div>
+
+          <div class="p-4 sm:p-7">
+            ${state.m1Tab === 'client' ? `
+              <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <!-- Colonne gauche : Cadre mobile de réservation cliente -->
+                <div class="lg:col-span-7 rounded-3xl border p-4 sm:p-6 shadow-xs space-y-5" style="background:var(--bg-surface);border-color:var(--border-soft);">
+                  <div class="flex items-center justify-between border-b pb-3" style="border-color:var(--border-soft);">
+                    <div>
+                      <span class="text-xs font-semibold uppercase tracking-wider" style="color:var(--primary);">Étape 1 &amp; 2 • Soin &amp; Créneau</span>
+                      <h3 class="text-base sm:text-lg font-bold mt-0.5">Réserver un moment de détente</h3>
+                    </div>
+                    <span class="text-xs font-medium px-2.5 py-1 rounded-full" style="background:var(--accent-soft);color:var(--text-main);">Rappel WhatsApp</span>
+                  </div>
+
+                  <!-- Choix de la prestation -->
+                  <div>
+                    <p class="text-xs font-semibold uppercase tracking-wider mb-2.5" style="color:var(--text-muted);">1. Choisissez votre prestation</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                      ${SERVICES.slice(0, 3).map(srv => {
+                        const active = srv.id === state.m1ServiceId;
+                        return `
+                          <button type="button" onclick="selectM1Service('${srv.id}')" class="text-left p-3.5 rounded-2xl border transition" style="${active ? 'background:var(--bg-subtle);border-color:var(--primary);box-shadow:0 0 0 1px var(--primary);' : 'background:var(--bg-canvas);border-color:var(--border-soft);'}">
+                            <div class="flex items-center justify-between gap-2">
+                              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full" style="background:var(--bg-surface);color:var(--primary-dark);">${escapeHtml(srv.category)}</span>
+                              <span class="text-xs font-medium" style="color:var(--text-muted);">${srv.duration} min</span>
+                            </div>
+                            <p class="font-bold text-sm mt-2">${escapeHtml(srv.name)}</p>
+                            <p class="text-sm font-bold mt-1" style="color:var(--primary-dark);">${formatFCFA(srv.price)}</p>
+                          </button>
+                        `;
+                      }).join('')}
+                    </div>
+                  </div>
+
+                  <!-- Choix praticienne -->
+                  <div>
+                    <p class="text-xs font-semibold uppercase tracking-wider mb-2" style="color:var(--text-muted);">2. Praticienne &amp; cabine associée</p>
+                    <div class="flex flex-wrap gap-2">
+                      ${PRACTITIONERS.map(prac => {
+                        const isSelected = state.m1Practitioner === prac;
+                        return `
+                          <button type="button" onclick="selectM1Practitioner('${prac}')" class="px-3.5 py-2 rounded-xl border text-xs sm:text-sm font-medium transition flex items-center gap-1.5" style="${isSelected ? 'background:var(--primary);color:var(--primary-text);border-color:var(--primary);' : 'background:var(--bg-canvas);color:var(--text-main);border-color:var(--border-soft);'}">
+                            <i data-lucide="user-check" class="w-3.5 h-3.5"></i>
+                            ${escapeHtml(prac)}
+                          </button>
+                        `;
+                      }).join('')}
+                    </div>
+                  </div>
+
+                  <!-- Choix créneau horaire -->
+                  <div>
+                    <p class="text-xs font-semibold uppercase tracking-wider mb-2" style="color:var(--text-muted);">3. Créneaux disponibles aujourd’hui</p>
+                    <div class="grid grid-cols-3 sm:grid-cols-6 gap-2">
+                      ${TIME_SLOTS.map(slot => {
+                        const active = state.m1Slot === slot;
+                        return `
+                          <button type="button" onclick="selectM1Slot('${slot}')" class="py-2 px-2.5 rounded-xl border text-xs font-semibold transition" style="${active ? 'background:var(--primary);color:var(--primary-text);border-color:var(--primary);' : 'background:var(--bg-canvas);color:var(--text-main);border-color:var(--border-soft);'}">
+                            ${slot}
+                          </button>
+                        `;
+                      }).join('')}
+                    </div>
+                  </div>
+
+                  <!-- Coordonnées & Toggle Rappel WhatsApp -->
+                  <div class="pt-2 border-t space-y-3" style="border-color:var(--border-soft);">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div>
+                        <label class="block text-xs font-semibold mb-1" style="color:var(--text-muted);">Votre nom complet</label>
+                        <input type="text" value="${escapeHtml(state.m1ClientName)}" oninput="state.m1ClientName = this.value" class="w-full px-3 py-2 rounded-xl border text-sm" style="background:var(--bg-canvas);border-color:var(--border-soft);color:var(--text-main);" />
+                      </div>
+                      <div>
+                        <label class="block text-xs font-semibold mb-1" style="color:var(--text-muted);">Numéro WhatsApp</label>
+                        <input type="text" value="${escapeHtml(state.m1ClientPhone)}" oninput="state.m1ClientPhone = this.value" class="w-full px-3 py-2 rounded-xl border text-sm" style="background:var(--bg-canvas);border-color:var(--border-soft);color:var(--text-main);" />
+                      </div>
+                    </div>
+
+                    <label class="flex items-center justify-between p-3 rounded-2xl border cursor-pointer" style="background:var(--bg-subtle);border-color:var(--border-soft);">
+                      <div class="flex items-center gap-2.5">
+                        <i data-lucide="message-circle" class="w-4 h-4" style="color:var(--primary-dark);"></i>
+                        <div>
+                          <p class="text-xs sm:text-sm font-semibold">Rappel automatique WhatsApp (24h &amp; 2h avant)</p>
+                          <p class="text-[11px]" style="color:var(--text-muted);">Réduit les oublis et permet de déplacer facilement</p>
+                        </div>
+                      </div>
+                      <input type="checkbox" ${state.m1WhatsappReminder ? 'checked' : ''} onchange="state.m1WhatsappReminder = this.checked" class="w-4 h-4 accent-[#6B8E7B]" />
+                    </label>
+                  </div>
+                </div>
+
+                <!-- Colonne droite : Récapitulatif & Confirmation -->
+                <div class="lg:col-span-5 space-y-4">
+                  <div class="rounded-3xl border p-5 sm:p-6 shadow-xs space-y-4" style="background:var(--bg-surface);border-color:var(--border-soft);">
+                    <div class="flex items-center justify-between">
+                      <span class="text-xs font-bold uppercase tracking-wider" style="color:var(--accent);">Récapitulatif</span>
+                      <span class="text-xs font-semibold px-2.5 py-1 rounded-full" style="background:var(--bg-subtle);color:var(--primary-dark);">Paiement sur place</span>
+                    </div>
+
+                    <div class="p-4 rounded-2xl space-y-2" style="background:var(--bg-canvas);">
+                      <p class="font-bold text-base">${escapeHtml(selectedService.name)}</p>
+                      <p class="text-xs" style="color:var(--text-muted);">${escapeHtml(selectedService.desc)}</p>
+                      <div class="pt-2 flex flex-wrap items-center gap-3 text-xs font-medium" style="color:var(--text-main);">
+                        <span class="inline-flex items-center gap-1"><i data-lucide="clock" class="w-3.5 h-3.5" style="color:var(--primary);"></i> ${selectedService.duration} min</span>
+                        <span class="inline-flex items-center gap-1"><i data-lucide="user" class="w-3.5 h-3.5" style="color:var(--primary);"></i> ${escapeHtml(state.m1Practitioner)}</span>
+                        <span class="inline-flex items-center gap-1"><i data-lucide="door-closed" class="w-3.5 h-3.5" style="color:var(--primary);"></i> ${escapeHtml(selectedService.cabin)}</span>
+                      </div>
+                    </div>
+
+                    <div class="flex items-center justify-between py-2 border-y text-sm" style="border-color:var(--border-soft);">
+                      <span style="color:var(--text-muted);">Créneau sélectionné</span>
+                      <span class="font-bold">Aujourd’hui • ${escapeHtml(state.m1Slot)}</span>
+                    </div>
+
+                    <div class="flex items-center justify-between">
+                      <span class="text-sm font-semibold" style="color:var(--text-muted);">Total à régler au spa</span>
+                      <span class="text-xl font-bold" style="color:var(--primary-dark);">${formatFCFA(selectedService.price)}</span>
+                    </div>
+
+                    <button type="button" onclick="confirmM1Booking()" class="w-full py-3.5 px-4 rounded-2xl font-bold text-sm shadow-sm transition flex items-center justify-center gap-2" style="background:var(--primary);color:var(--primary-text);">
+                      <i data-lucide="check" class="w-4 h-4"></i>
+                      Confirmer ma réservation
+                    </button>
+
+                    ${state.m1BookingConfirmed ? `
+                      <div class="p-4 rounded-2xl border text-xs sm:text-sm space-y-1.5" style="background:var(--bg-subtle);border-color:var(--primary);">
+                        <div class="flex items-center gap-2 font-bold" style="color:var(--primary-dark);">
+                          <i data-lucide="badge-check" class="w-4 h-4"></i>
+                          Rendez-vous enregistré !
+                        </div>
+                        <p><strong>${escapeHtml(state.m1BookingConfirmed.client)}</strong> — ${escapeHtml(state.m1BookingConfirmed.service)} à <strong>${escapeHtml(state.m1BookingConfirmed.slot)}</strong> avec ${escapeHtml(state.m1BookingConfirmed.practitioner)} (${formatFCFA(state.m1BookingConfirmed.price)}).</p>
+                        <p class="text-xs" style="color:var(--text-muted);">${state.m1BookingConfirmed.whatsapp ? `Confirmation & rappel programmés sur WhatsApp (${escapeHtml(state.m1BookingConfirmed.phone)}).` : 'Rappel WhatsApp désactivé par la cliente.'}</p>
+                      </div>
+                    ` : ''}
+                  </div>
+                </div>
+              </div>
+            ` : `
+              <!-- Vue Gérant & Cabines (Maquette 1) -->
+              <div class="space-y-5">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-2xl border p-4" style="background:var(--bg-surface);border-color:var(--border-soft);">
+                  <div>
+                    <h3 class="text-base sm:text-lg font-bold">Agenda Cabines, Temps de Battement &amp; Caisse Rapide</h3>
+                    <p class="text-xs" style="color:var(--text-muted);">Chaque soin inclut 15 min de préparation/nettoyage cabine pour éviter tout chevauchement.</p>
+                  </div>
+                  <div class="px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-bold" style="background:var(--bg-subtle);color:var(--primary-dark);">
+                    Encaissé ce matin : ${formatFCFA(totalPaid)}
+                  </div>
+                </div>
+
+                <!-- État des 3 cabines -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  ${CABINS.map(cab => `
+                    <div class="rounded-2xl border p-4 space-y-2" style="background:var(--bg-surface);border-color:var(--border-soft);">
+                      <div class="flex items-center justify-between">
+                        <span class="font-bold text-sm">${escapeHtml(cab.name)}</span>
+                        <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full" style="background:var(--bg-subtle);color:var(--primary-dark);">${escapeHtml(cab.status)}</span>
+                      </div>
+                      <p class="text-xs flex items-center gap-1.5" style="color:var(--text-muted);">
+                        <i data-lucide="sparkles" class="w-3.5 h-3.5 shrink-0" style="color:var(--accent);"></i>
+                        ${escapeHtml(cab.buffer)}
+                      </p>
+                    </div>
+                  `).join('')}
+                </div>
+
+                <!-- Liste des RDV avec encaissement rapide en FCFA -->
+                <div class="rounded-2xl border overflow-hidden" style="background:var(--bg-surface);border-color:var(--border-soft);">
+                  <div class="px-4 py-3 border-b font-bold text-sm flex items-center justify-between" style="border-color:var(--border-soft);">
+                    <span>Rendez-vous du jour &amp; encaissement</span>
+                    <span class="text-xs font-normal" style="color:var(--text-muted);">Cliquez sur « Encaisser » pour simuler le passage en caisse</span>
+                  </div>
+                  <div class="divide-y" style="border-color:var(--border-soft);">
+                    ${state.m3Appointments.filter(a => a.price > 0).map(rdv => {
+                      const isPaid = state.m1CheckoutPaidIds.includes(rdv.id) || rdv.paid;
+                      return `
+                        <div class="p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                          <div class="space-y-0.5">
+                            <div class="flex items-center gap-2 flex-wrap">
+                              <span class="text-xs font-bold px-2 py-0.5 rounded-lg" style="background:var(--bg-subtle);color:var(--primary-dark);">${escapeHtml(rdv.time)}</span>
+                              <span class="font-bold text-sm">${escapeHtml(rdv.client)}</span>
+                              <span class="text-xs" style="color:var(--text-muted);">• ${escapeHtml(rdv.cabin)}</span>
+                            </div>
+                            <p class="text-xs" style="color:var(--text-muted);">${escapeHtml(rdv.service)} — Praticienne : ${escapeHtml(rdv.practitioner)}</p>
+                          </div>
+                          <div class="flex items-center justify-between sm:justify-end gap-3">
+                            <span class="font-bold text-sm">${formatFCFA(rdv.price)}</span>
+                            ${isPaid ? `
+                              <span class="inline-flex items-center gap-1 text-xs font-semibold px-3 py-1.5 rounded-xl" style="background:var(--bg-subtle);color:var(--primary-dark);">
+                                <i data-lucide="check-circle" class="w-3.5 h-3.5"></i> Encaissé
+                              </span>
+                            ` : `
+                              <button type="button" onclick="checkoutM1Appointment('${rdv.id}')" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold transition" style="background:var(--primary);color:var(--primary-text);">
+                                Encaisser (Wave / Espèces)
+                              </button>
+                            `}
+                          </div>
+                        </div>
+                      `;
+                    }).join('')}
+                  </div>
+                </div>
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // MAQUETTE 2 : "Institut Élégant & Soin"
+    // -------------------------------------------------------------------------
+    function renderMockup2() {
+      const categories = ['Tout', 'Soins du Visage', 'Soins du Corps', 'Massages', 'Spa & Rituels'];
+      const filteredServices = state.m2CategoryFilter === 'Tout'
+        ? SERVICES
+        : SERVICES.filter(s => s.category === state.m2CategoryFilter);
+
+      const activeService = SERVICES.find(s => s.id === state.m2SelectedServiceId) || SERVICES[0];
+      const activeClient = CLIENTS_DOSSIER.find(c => c.id === state.m2SelectedClientId) || CLIENTS_DOSSIER[0];
+      const curePercent = Math.round(((activeClient.cureTotal - activeClient.cureRemaining) / activeClient.cureTotal) * 100);
+
+      return `
+        <div class="theme-2 rounded-3xl border shadow-xl overflow-hidden transition-colors" style="background:var(--bg-canvas);color:var(--text-main);border-color:var(--border-soft);">
+          <!-- En-tête raffiné -->
+          <div class="px-4 sm:px-7 py-5 border-b flex flex-col md:flex-row md:items-center md:justify-between gap-3" style="background:var(--bg-surface);border-color:var(--border-soft);">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="font-serif text-2xl sm:text-3xl font-bold" style="color:var(--primary);">L’Atelier d’Or &amp; Peau</span>
+                <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full border" style="background:var(--accent-soft);color:var(--primary);border-color:var(--accent);">Sacré-Cœur, Dakar</span>
+              </div>
+              <p class="text-xs mt-0.5" style="color:var(--text-muted);">Expertise esthétique, diagnostic peau &amp; massage, suivi de cures en séances</p>
+            </div>
+
+            <!-- Filtres catégories du catalogue -->
+            <div class="flex flex-wrap gap-1.5">
+              ${categories.map(cat => {
+                const active = state.m2CategoryFilter === cat;
+                return `
+                  <button type="button" onclick="selectM2Category('${cat}')" class="px-3 py-1.5 rounded-full text-xs font-semibold border transition" style="${active ? 'background:var(--primary);color:var(--primary-text);border-color:var(--primary);' : 'background:var(--bg-subtle);color:var(--text-main);border-color:var(--border-soft);'}">
+                    ${escapeHtml(cat)}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <div class="p-4 sm:p-7 grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Colonne gauche : Catalogue des soins avec durée & tarif FCFA -->
+            <div class="lg:col-span-7 space-y-4">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm sm:text-base font-bold uppercase tracking-wide" style="color:var(--primary);">Carte des Soins &amp; Prestations</h3>
+                <span class="text-xs" style="color:var(--text-muted);">${filteredServices.length} prestation(s)</span>
+              </div>
+
+              <div class="space-y-3">
+                ${filteredServices.map(srv => {
+                  const selected = srv.id === state.m2SelectedServiceId;
+                  return `
+                    <div onclick="selectM2Service('${srv.id}')" class="cursor-pointer rounded-2xl border p-4 transition" style="${selected ? 'background:var(--bg-surface);border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);' : 'background:var(--bg-surface);border-color:var(--border-soft);'}">
+                      <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2">
+                        <div>
+                          <span class="text-[11px] font-semibold uppercase tracking-wider" style="color:var(--accent);">${escapeHtml(srv.category)}</span>
+                          <h4 class="font-bold text-sm sm:text-base mt-0.5">${escapeHtml(srv.name)}</h4>
+                        </div>
+                        <div class="sm:text-right shrink-0">
+                          <span class="font-bold text-sm sm:text-base block" style="color:var(--primary);">${formatFCFA(srv.price)}</span>
+                          <span class="text-xs inline-flex items-center gap-1" style="color:var(--text-muted);">
+                            <i data-lucide="clock" class="w-3 h-3"></i> ${srv.duration} min
+                          </span>
+                        </div>
+                      </div>
+                      <p class="text-xs mt-2" style="color:var(--text-muted);">${escapeHtml(srv.desc)}</p>
+                      <div class="mt-3 pt-2.5 border-t flex items-center justify-between text-xs" style="border-color:var(--border-soft);">
+                        <span style="color:var(--text-muted);">${escapeHtml(srv.cabin)} • ${escapeHtml(srv.practitioner)}</span>
+                        <span class="font-semibold" style="color:var(--primary);">${selected ? 'Sélectionné ✓' : 'Choisir ce soin →'}</span>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+
+              <!-- Confirmation de réservation rapide -->
+              <div class="rounded-2xl border p-4 sm:p-5 space-y-3" style="background:var(--bg-surface);border-color:var(--border-soft);">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                  <div>
+                    <p class="text-xs font-bold uppercase tracking-wider" style="color:var(--accent);">Validation du rendez-vous</p>
+                    <h4 class="font-bold text-sm sm:text-base">${escapeHtml(activeService.name)} — ${formatFCFA(activeService.price)}</h4>
+                  </div>
+                  <div class="flex flex-wrap gap-1.5">
+                    ${['11:00', '15:00', '17:00'].map(t => `
+                      <button type="button" onclick="selectM2Slot('${t}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold border" style="${state.m2Slot === t ? 'background:var(--primary);color:var(--primary-text);border-color:var(--primary);' : 'background:var(--bg-subtle);color:var(--text-main);border-color:var(--border-soft);'}">${t}</button>
+                    `).join('')}
+                  </div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pt-2 border-t" style="border-color:var(--border-soft);">
+                  <span class="text-xs" style="color:var(--text-muted);">Cliente : <strong>${escapeHtml(activeClient.name)}</strong> • Créneau : <strong>${escapeHtml(state.m2Slot)}</strong></span>
+                  <button type="button" onclick="confirmM2Booking()" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5" style="background:var(--primary);color:var(--primary-text);">
+                    <i data-lucide="calendar-plus" class="w-4 h-4"></i>
+                    Confirmer le rendez-vous
+                  </button>
+                </div>
+
+                ${state.m2BookedSummary ? `
+                  <div class="p-3.5 rounded-xl text-xs sm:text-sm font-medium border" style="background:var(--accent-soft);border-color:var(--accent);color:var(--text-main);">
+                    ${escapeHtml(state.m2BookedSummary)}
+                  </div>
+                ` : ''}
+              </div>
+            </div>
+
+            <!-- Colonne droite : Dossier Client (Peau, Pression Massage & Suivi Cure) -->
+            <div class="lg:col-span-5 space-y-4">
+              <div class="rounded-3xl border p-5 space-y-4 shadow-xs" style="background:var(--bg-surface);border-color:var(--border-soft);">
+                <div class="flex items-center justify-between">
+                  <div>
+                    <span class="text-xs font-bold uppercase tracking-wider" style="color:var(--accent);">Fiche Esthétique &amp; Cure</span>
+                    <h3 class="text-base sm:text-lg font-bold">Dossier Cliente</h3>
+                  </div>
+                  <i data-lucide="clipboard-heart" class="w-5 h-5" style="color:var(--primary);"></i>
+                </div>
+
+                <!-- Sélecteur de cliente -->
+                <div class="flex flex-wrap gap-1.5">
+                  ${CLIENTS_DOSSIER.map(cli => {
+                    const active = cli.id === state.m2SelectedClientId;
+                    return `
+                      <button type="button" onclick="selectM2Client('${cli.id}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition" style="${active ? 'background:var(--primary);color:var(--primary-text);border-color:var(--primary);' : 'background:var(--bg-subtle);color:var(--text-main);border-color:var(--border-soft);'}">
+                        ${escapeHtml(cli.name)}
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+
+                <div class="p-3.5 rounded-2xl border space-y-1 text-xs" style="background:var(--bg-canvas);border-color:var(--border-soft);">
+                  <div class="flex items-center justify-between">
+                    <span class="font-bold text-sm">${escapeHtml(activeClient.name)}</span>
+                    <span style="color:var(--text-muted);">Dernier soin : ${escapeHtml(activeClient.lastVisit)}</span>
+                  </div>
+                  <p style="color:var(--text-muted);">${escapeHtml(activeClient.phone)}</p>
+                </div>
+
+                <!-- Notes Type de peau & Préférences massage -->
+                <div class="space-y-2.5 text-xs">
+                  <div class="p-3.5 rounded-2xl border" style="background:var(--bg-subtle);border-color:var(--border-soft);">
+                    <p class="font-bold uppercase tracking-wider text-[11px] mb-1" style="color:var(--primary);">Type de peau &amp; sensibilités</p>
+                    <p>${escapeHtml(activeClient.skinType)}</p>
+                  </div>
+
+                  <div class="p-3.5 rounded-2xl border" style="background:var(--bg-subtle);border-color:var(--border-soft);">
+                    <p class="font-bold uppercase tracking-wider text-[11px] mb-1" style="color:var(--primary);">Pression &amp; préférences massage</p>
+                    <p>${escapeHtml(activeClient.massagePressure)}</p>
+                  </div>
+
+                  <div class="p-3.5 rounded-2xl border" style="background:var(--bg-canvas);border-color:var(--border-soft);">
+                    <p class="font-bold uppercase tracking-wider text-[11px] mb-1" style="color:var(--text-muted);">Notes praticienne</p>
+                    <p style="color:var(--text-muted);">${escapeHtml(activeClient.notes)}</p>
+                  </div>
+                </div>
+
+                <!-- Suivi des cures / forfaits (ex. 3/5 séances restantes) -->
+                <div class="p-4 rounded-2xl border space-y-2.5" style="background:var(--accent-soft);border-color:var(--accent);">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs font-bold" style="color:var(--primary);">${escapeHtml(activeClient.cureName)}</span>
+                    <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-white" style="color:var(--primary);">
+                      ${activeClient.cureRemaining}/${activeClient.cureTotal} séances restantes
+                    </span>
+                  </div>
+
+                  <div class="w-full h-2.5 rounded-full bg-white/80 overflow-hidden">
+                    <div class="h-full rounded-full transition-all" style="width:${curePercent}%;background:var(--primary);"></div>
+                  </div>
+
+                  <div class="flex items-center justify-between pt-1 gap-2">
+                    <span class="text-[11px]" style="color:var(--text-muted);">${curePercent}% du forfait consommé</span>
+                    <button type="button" onclick="consumeCureSession('${activeClient.id}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition" style="background:var(--primary);color:var(--primary-text);">
+                      Valider 1 séance de cure
+                    </button>
+                  </div>
+                  ${state.m2SessionUsedToast ? `<p class="text-xs font-semibold pt-1" style="color:var(--primary);">${escapeHtml(state.m2SessionUsedToast)}</p>` : ''}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // MAQUETTE 3 : "Accueil Rapide & Opérationnel"
+    // -------------------------------------------------------------------------
+    function renderMockup3() {
+      const statuses = ['Tous', 'Confirmé', 'En attente', 'Terminé', 'Absent'];
+      const filteredRdvs = state.m3Appointments.filter(item => {
+        const statusOk = state.m3StatusFilter === 'Tous' || item.status === state.m3StatusFilter;
+        const cabinOk = state.m3CabinFilter === 'Toutes' || item.cabin === state.m3CabinFilter;
+        return statusOk && cabinOk;
+      });
+
+      const dailyRevenue = state.m3Appointments
+        .filter(a => a.status === 'Terminé' || a.paid)
+        .reduce((sum, a) => sum + a.price, 0);
+
+      const confirmedCount = state.m3Appointments.filter(a => a.status === 'Confirmé').length;
+      const pendingCount = state.m3Appointments.filter(a => a.status === 'En attente').length;
+
+      return `
+        <div class="theme-3 rounded-3xl border shadow-xl overflow-hidden transition-colors" style="background:var(--bg-canvas);color:var(--text-main);border-color:var(--border-soft);">
+          <!-- En-tête réception + Bouton Nouveau RDV Rapide -->
+          <div class="px-4 sm:px-7 py-4 sm:py-5 border-b flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3" style="background:var(--bg-surface);border-color:var(--border-soft);">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full" style="background:var(--primary);"></span>
+                <h3 class="text-base sm:text-xl font-bold" style="color:var(--text-main);">Réception &amp; Planning Opérationnel</h3>
+              </div>
+              <p class="text-xs mt-0.5" style="color:var(--text-muted);">Vue multi-praticiennes &amp; cabines • Gestion appels, passages directs &amp; statuts</p>
+            </div>
+
+            <button type="button" onclick="openWalkinModal()" class="px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold shadow-xs transition flex items-center justify-center gap-2 self-start sm:self-auto" style="background:var(--accent);color:#FFFFFF;">
+              <i data-lucide="plus-circle" class="w-4 h-4"></i>
+              RDV Téléphone / Passage direct
+            </button>
+          </div>
+
+          <div class="p-4 sm:p-7 space-y-5">
+            <!-- Bandeau KPI du jour en FCFA -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+              <div class="rounded-2xl border p-4 flex items-center justify-between" style="background:var(--bg-surface);border-color:var(--border-soft);">
+                <div>
+                  <p class="text-xs font-semibold" style="color:var(--text-muted);">Encaissements du jour</p>
+                  <p class="text-lg sm:text-xl font-bold mt-0.5" style="color:var(--primary);">${formatFCFA(dailyRevenue)}</p>
+                </div>
+                <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:var(--bg-subtle);color:var(--primary);">
+                  <i data-lucide="wallet" class="w-5 h-5"></i>
+                </div>
+              </div>
+
+              <div class="rounded-2xl border p-4 flex items-center justify-between" style="background:var(--bg-surface);border-color:var(--border-soft);">
+                <div>
+                  <p class="text-xs font-semibold" style="color:var(--text-muted);">Rendez-vous confirmés</p>
+                  <p class="text-lg sm:text-xl font-bold mt-0.5">${confirmedCount} créneaux</p>
+                </div>
+                <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:var(--bg-subtle);color:var(--primary);">
+                  <i data-lucide="calendar-check" class="w-5 h-5"></i>
+                </div>
+              </div>
+
+              <div class="rounded-2xl border p-4 flex items-center justify-between" style="background:var(--bg-surface);border-color:var(--border-soft);">
+                <div>
+                  <p class="text-xs font-semibold" style="color:var(--text-muted);">En attente de confirmation</p>
+                  <p class="text-lg sm:text-xl font-bold mt-0.5" style="color:var(--accent);">${pendingCount} cliente(s)</p>
+                </div>
+                <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:var(--accent-soft);color:var(--accent);">
+                  <i data-lucide="clock-alert" class="w-5 h-5"></i>
+                </div>
+              </div>
+            </div>
+
+            <!-- Filtres par statut et par cabine -->
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 rounded-2xl border p-3.5" style="background:var(--bg-surface);border-color:var(--border-soft);">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-xs font-semibold mr-1" style="color:var(--text-muted);">Statut :</span>
+                ${statuses.map(st => {
+                  const active = state.m3StatusFilter === st;
+                  return `
+                    <button type="button" onclick="selectM3StatusFilter('${st}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition" style="${active ? 'background:var(--primary);color:var(--primary-text);border-color:var(--primary);' : 'background:var(--bg-canvas);color:var(--text-main);border-color:var(--border-soft);'}">
+                      ${escapeHtml(st)}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+
+              <div class="flex items-center gap-2">
+                <label class="text-xs font-semibold shrink-0" style="color:var(--text-muted);">Cabine :</label>
+                <select onchange="selectM3CabinFilter(this.value)" class="px-3 py-1.5 rounded-xl border text-xs font-semibold" style="background:var(--bg-canvas);border-color:var(--border-soft);color:var(--text-main);">
+                  <option value="Toutes" ${state.m3CabinFilter === 'Toutes' ? 'selected' : ''}>Toutes les cabines</option>
+                  <option value="Cabine 1 • Visage" ${state.m3CabinFilter === 'Cabine 1 • Visage' ? 'selected' : ''}>Cabine 1 • Visage</option>
+                  <option value="Cabine 2 • Massage" ${state.m3CabinFilter === 'Cabine 2 • Massage' ? 'selected' : ''}>Cabine 2 • Massage</option>
+                  <option value="Cabine 3 • Spa & Corps" ${state.m3CabinFilter === 'Cabine 3 • Spa & Corps' ? 'selected' : ''}>Cabine 3 • Spa &amp; Corps</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Planning opérationnel & changement de statut en direct -->
+            <div class="rounded-2xl border overflow-hidden" style="background:var(--bg-surface);border-color:var(--border-soft);">
+              <div class="overflow-x-auto custom-scroll">
+                <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                  <thead>
+                    <tr class="border-b" style="background:var(--bg-subtle);border-color:var(--border-soft);color:var(--text-main);">
+                      <th class="py-3 px-4 font-bold">Heure</th>
+                      <th class="py-3 px-4 font-bold">Cliente / Créneau</th>
+                      <th class="py-3 px-4 font-bold">Praticienne &amp; Cabine</th>
+                      <th class="py-3 px-4 font-bold">Tarif</th>
+                      <th class="py-3 px-4 font-bold">Statut</th>
+                      <th class="py-3 px-4 font-bold">Action rapide</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y" style="border-color:var(--border-soft);">
+                    ${filteredRdvs.map(rdv => {
+                      const badgeStyle = getStatusBadgeStyle(rdv.status);
+                      return `
+                        <tr class="hover:bg-black/[0.015] transition">
+                          <td class="py-3 px-4 font-bold whitespace-nowrap">${escapeHtml(rdv.time)}</td>
+                          <td class="py-3 px-4">
+                            <p class="font-bold">${escapeHtml(rdv.client)}</p>
+                            <p class="text-xs" style="color:var(--text-muted);">${escapeHtml(rdv.service)}</p>
+                          </td>
+                          <td class="py-3 px-4 text-xs">
+                            <p class="font-semibold">${escapeHtml(rdv.practitioner)}</p>
+                            <p style="color:var(--text-muted);">${escapeHtml(rdv.cabin)}</p>
+                          </td>
+                          <td class="py-3 px-4 font-semibold whitespace-nowrap">
+                            ${rdv.price > 0 ? formatFCFA(rdv.price) : '<span class="text-xs" style="color:var(--text-muted);">Battement</span>'}
+                          </td>
+                          <td class="py-3 px-4 whitespace-nowrap">
+                            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold ${badgeStyle}">
+                              ${escapeHtml(rdv.status)}
+                            </span>
+                          </td>
+                          <td class="py-3 px-4 whitespace-nowrap">
+                            <select aria-label="Changer le statut" onchange="updateM3Status('${rdv.id}', this.value)" class="px-2.5 py-1.5 rounded-xl border text-xs font-semibold" style="background:var(--bg-canvas);border-color:var(--border-soft);color:var(--text-main);">
+                              <option value="Confirmé" ${rdv.status === 'Confirmé' ? 'selected' : ''}>Confirmé</option>
+                              <option value="En attente" ${rdv.status === 'En attente' ? 'selected' : ''}>En attente</option>
+                              <option value="Terminé" ${rdv.status === 'Terminé' ? 'selected' : ''}>Terminé</option>
+                              <option value="Absent" ${rdv.status === 'Absent' ? 'selected' : ''}>Absent</option>
+                            </select>
+                          </td>
+                        </tr>
+                      `;
+                    }).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function getStatusBadgeStyle(status) {
+      if (status === 'Terminé') return 'bg-emerald-100 text-emerald-800';
+      if (status === 'Confirmé') return 'bg-teal-100 text-teal-800';
+      if (status === 'En attente') return 'bg-amber-100 text-amber-800';
+      if (status === 'Absent') return 'bg-rose-100 text-rose-800';
+      return 'bg-slate-200 text-slate-700';
+    }
+
+    // =========================================================================
+    // VUE COMPARATIVE DÉTAILLÉE DES 3 MAQUETTES
+    // =========================================================================
+    function renderComparisonView() {
+      const container = document.getElementById('compare-container');
+      container.innerHTML = `
+        <div class="space-y-6">
+          <div class="rounded-3xl bg-slate-900 border border-slate-800 p-5 sm:p-6">
+            <h2 class="text-lg sm:text-xl font-bold text-white">Comparatif des 3 Maquettes pour le Porteur de Projet (DER/FJ)</h2>
+            <p class="text-xs sm:text-sm text-slate-300 mt-1">
+              Les trois propositions partagent le même socle fonctionnel (Option A : centre unique à Dakar, réservation, agenda cabines/praticiennes, fiches clientes, rappels et caisse FCFA) avec trois identités visuelles et angles d’usage.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            ${Object.values(THEMES).map(t => `
+              <div class="rounded-3xl bg-slate-900 border border-slate-800 p-5 flex flex-col justify-between space-y-4">
+                <div class="space-y-3">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold uppercase tracking-wider text-slate-400">${escapeHtml(t.number)}</span>
+                    <div class="flex items-center gap-1">
+                      ${t.palette.map(c => `<span class="w-4 h-4 rounded-full border border-white/20" title="${escapeHtml(c.label)}" style="background:${c.hex};"></span>`).join('')}
+                    </div>
+                  </div>
+                  <h3 class="text-lg font-bold text-white">${escapeHtml(t.name)}</h3>
+                  <p class="text-xs sm:text-sm text-slate-300">${escapeHtml(t.tagline)}</p>
+                  <div class="p-3 rounded-2xl bg-slate-950/70 border border-slate-800 text-xs text-slate-300">
+                    <strong class="text-white">Idéal pour :</strong> ${escapeHtml(t.bestFor)}
+                  </div>
+                </div>
+                <button type="button" onclick="selectView('${t.id}')" class="w-full py-2.5 px-4 rounded-xl bg-white text-slate-950 font-semibold text-xs sm:text-sm hover:bg-slate-200 transition flex items-center justify-center gap-1.5">
+                  Tester cette maquette
+                  <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </button>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="rounded-3xl bg-slate-900 border border-slate-800 overflow-hidden">
+            <div class="overflow-x-auto custom-scroll">
+              <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                <thead>
+                  <tr class="bg-slate-950 text-slate-200 border-b border-slate-800">
+                    <th class="py-3.5 px-4 font-bold">Critère</th>
+                    <th class="py-3.5 px-4 font-bold">1. Spa Naturel &amp; Douceur</th>
+                    <th class="py-3.5 px-4 font-bold">2. Institut Élégant &amp; Soin</th>
+                    <th class="py-3.5 px-4 font-bold">3. Accueil Rapide &amp; Opérationnel</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-800 text-slate-300">
+                  <tr>
+                    <td class="py-3 px-4 font-semibold text-white">Palette</td>
+                    <td class="py-3 px-4">Vert sauge #6B8E7B, Sable/Ivoire #FAF7F2, Charbon #1F2933</td>
+                    <td class="py-3 px-4">Perle #F8F7FA, Prune/Taupe #4A3540, Or champagne #C59B6D</td>
+                    <td class="py-3 px-4">Blanc cassé #F4F6F8, Bleu-vert calme #1E6F72, Ambre #D9822B</td>
+                  </tr>
+                  <tr>
+                    <td class="py-3 px-4 font-semibold text-white">Mise en avant</td>
+                    <td class="py-3 px-4">Parcours réservation mobile + rappel WhatsApp + battement cabine</td>
+                    <td class="py-3 px-4">Catalogue soins détaillé + notes peau/massage + suivi cures (ex. 2/5)</td>
+                    <td class="py-3 px-4">Planning multi-cabines, statuts RDV, RDV rapide &amp; encaissement jour</td>
+                  </tr>
+                  <tr>
+                    <td class="py-3 px-4 font-semibold text-white">Expérience gérant</td>
+                    <td class="py-3 px-4">Calme, organique et rassurante pour la détente</td>
+                    <td class="py-3 px-4">Soignée, esthétique et orientée fidélisation / forfaits</td>
+                    <td class="py-3 px-4">Rapide, structurée et orientée efficacité réception</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // HANDLERS D'INTERACTION
+    // =========================================================================
+    function setM1Tab(tab) {
+      state.m1Tab = tab;
+      renderActiveMockup('m1');
+    }
+    function selectM1Service(id) {
+      state.m1ServiceId = id;
+      const srv = SERVICES.find(s => s.id === id);
+      if (srv) state.m1Practitioner = srv.practitioner;
+      renderActiveMockup('m1');
+    }
+    function selectM1Practitioner(prac) {
+      state.m1Practitioner = prac;
+      renderActiveMockup('m1');
+    }
+    function selectM1Slot(slot) {
+      state.m1Slot = slot;
+      renderActiveMockup('m1');
+    }
+    function confirmM1Booking() {
+      const srv = SERVICES.find(s => s.id === state.m1ServiceId) || SERVICES[0];
+      state.m1BookingConfirmed = {
+        client: state.m1ClientName.trim() || 'Cliente',
+        phone: state.m1ClientPhone.trim() || '+221 77 000 00 00',
+        service: srv.name,
+        price: srv.price,
+        slot: state.m1Slot,
+        practitioner: state.m1Practitioner,
+        whatsapp: state.m1WhatsappReminder
+      };
+      renderActiveMockup('m1');
+    }
+    function checkoutM1Appointment(id) {
+      if (!state.m1CheckoutPaidIds.includes(id)) {
+        state.m1CheckoutPaidIds.push(id);
+      }
+      const target = state.m3Appointments.find(a => a.id === id);
+      if (target) {
+        target.paid = true;
+        target.status = 'Terminé';
+      }
+      renderActiveMockup('m1');
+    }
+
+    function selectM2Category(cat) {
+      state.m2CategoryFilter = cat;
+      renderActiveMockup('m2');
+    }
+    function selectM2Service(id) {
+      state.m2SelectedServiceId = id;
+      renderActiveMockup('m2');
+    }
+    function selectM2Client(id) {
+      state.m2SelectedClientId = id;
+      state.m2SessionUsedToast = '';
+      renderActiveMockup('m2');
+    }
+    function selectM2Slot(slot) {
+      state.m2Slot = slot;
+      renderActiveMockup('m2');
+    }
+    function confirmM2Booking() {
+      const srv = SERVICES.find(s => s.id === state.m2SelectedServiceId) || SERVICES[0];
+      const cli = CLIENTS_DOSSIER.find(c => c.id === state.m2SelectedClientId) || CLIENTS_DOSSIER[0];
+      state.m2BookedSummary = `Réservation confirmée pour ${cli.name} : "${srv.name}" (${srv.duration} min — ${formatFCFA(srv.price)}) à ${state.m2Slot}.`;
+      renderActiveMockup('m2');
+    }
+    function consumeCureSession(clientId) {
+      const cli = CLIENTS_DOSSIER.find(c => c.id === clientId);
+      if (!cli) return;
+      if (cli.cureRemaining > 0) {
+        cli.cureRemaining -= 1;
+        state.m2SessionUsedToast = `1 séance décomptée (${cli.cureRemaining}/${cli.cureTotal} séances restantes).`;
+      } else {
+        cli.cureRemaining = cli.cureTotal;
+        state.m2SessionUsedToast = `Forfait renouvelé (${cli.cureRemaining}/${cli.cureTotal} séances disponibles).`;
+      }
+      renderActiveMockup('m2');
+    }
+
+    function selectM3StatusFilter(st) {
+      state.m3StatusFilter = st;
+      renderActiveMockup('m3');
+    }
+    function selectM3CabinFilter(cab) {
+      state.m3CabinFilter = cab;
+      renderActiveMockup('m3');
+    }
+    function updateM3Status(id, newStatus) {
+      const item = state.m3Appointments.find(a => a.id === id);
+      if (item) {
+        item.status = newStatus;
+        if (newStatus === 'Terminé') item.paid = true;
+      }
+      renderActiveMockup('m3');
+    }
+
+    function openWalkinModal() {
+      const modal = document.getElementById('walkin-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+    }
+    function closeWalkinModal() {
+      const modal = document.getElementById('walkin-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+    function submitWalkinBooking(event) {
+      event.preventDefault();
+      const clientName = document.getElementById('walkin-client').value.trim() || 'Cliente passage';
+      const time = document.getElementById('walkin-time').value;
+      const [serviceName, priceRaw] = document.getElementById('walkin-service').value.split('|');
+      const practitioner = document.getElementById('walkin-practitioner').value;
+      const cabin = document.getElementById('walkin-cabin').value;
+      const status = document.getElementById('walkin-status').value;
+      const price = parseInt(priceRaw, 10) || 25000;
+
+      state.m3Appointments.push({
+        id: 'rdv-' + Date.now(),
+        time,
+        client: clientName,
+        service: serviceName,
+        price,
+        practitioner,
+        cabin,
+        status,
+        paid: status === 'Terminé'
+      });
+
+      state.m3Appointments.sort((a, b) => a.time.localeCompare(b.time));
+      document.getElementById('walkin-form').reset();
+      document.getElementById('walkin-phone').value = '+221 77 412 88 90';
+      closeWalkinModal();
+
+      if (state.currentView !== 'm3') {
+        selectView('m3');
+      } else {
+        renderActiveMockup('m3');
+      }
+    }
+
+    function openQuickCompareModal() {
+      const grid = document.getElementById('side-by-side-grid');
+      grid.innerHTML = Object.values(THEMES).map(t => {
+        const bg = t.palette[1] ? t.palette[1].hex : '#FFFFFF';
+        const pri = t.palette[0].hex;
+        const acc = t.palette[t.palette.length - 1].hex;
+        return `
+          <div class="rounded-2xl overflow-hidden border border-slate-700 flex flex-col" style="background:${bg};color:#1E293B;">
+            <div class="p-4 border-b border-black/10" style="background:${pri};color:#FFFFFF;">
+              <span class="text-[11px] uppercase tracking-wider opacity-85 font-semibold">${escapeHtml(t.number)}</span>
+              <h4 class="font-bold text-base">${escapeHtml(t.name)}</h4>
+            </div>
+            <div class="p-4 flex-1 flex flex-col justify-between space-y-4 text-xs">
+              <div class="space-y-2">
+                <p class="font-semibold">${escapeHtml(t.tagline)}</p>
+                <div class="p-2.5 rounded-xl bg-white/80 border border-black/10">
+                  <div class="flex items-center justify-between font-bold">
+                    <span>Soin Visage Éclat</span>
+                    <span style="color:${pri};">28 000 FCFA</span>
+                  </div>
+                  <p class="text-[11px] opacity-75 mt-1">60 min • Cabine 1 • Créneau 11:00</p>
+                </div>
+              </div>
+              <button type="button" onclick="closeQuickCompareModal();selectView('${t.id}');" class="w-full py-2 px-3 rounded-xl font-bold text-white" style="background:${acc};">
+                Ouvrir cette maquette
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const modal = document.getElementById('side-by-side-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closeQuickCompareModal() {
+      const modal = document.getElementById('side-by-side-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // Initialisation au chargement
+    document.addEventListener('DOMContentLoaded', () => {
+      selectView('m1');
+    });
+  </script>
+</body>
+</html>
